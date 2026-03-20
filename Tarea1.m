@@ -50,7 +50,7 @@ function [C, Kc, polos_comp, ceros_comp, angulo_comp, datos_comp] = disenar_comp
     %   polo_comp   - Polo del compensador
     %   cero_comp   - Cero del compensador
     %   angulo_comp - Ángulo que debe aportar el compensador
-    %   datos_comp  - Resultados obtenidos con el compensador (Mp, Ts)
+    %   datos_comp  - Resultados obtenidos con el compensador (Mp, Ts, Tr)
     s = tf('s');
 
 
@@ -114,6 +114,7 @@ function [C, Kc, polos_comp, ceros_comp, angulo_comp, datos_comp] = disenar_comp
         info_test = stepinfo(T_test);
         Mp_test = info_test.Overshoot;    % Solo se revisa el transitorio
         Ts_test = info_test.SettlingTime; % Porque C_lag corrige el ess
+        Tr_test = info_test.RiseTime; % Solo se guarda por requisito
 
         % Func de evaluacion para el sistema
         % Corriendo el codigo se nota que el sistema tiene mayor facilidad
@@ -122,7 +123,7 @@ function [C, Kc, polos_comp, ceros_comp, angulo_comp, datos_comp] = disenar_comp
         % Entre ~= 0 es un mejor resultado
         if evaluacion < best_eval
             best_eval = evaluacion;
-            datos_comp = [Mp_test, Ts_test];
+            datos_comp = [Mp_test, Ts_test, Tr_test];
             k_compensador = k_test;
             polo_lead = test_pole;
             C_lead = k_test*test_lead; % Al obtener un mejor compensador
@@ -173,8 +174,8 @@ xline(-sigma_1, 'k--') % Lin vertical para Ts_des
 r = linspace(0, 45, 50);
 x = r*cosd(angulo_salida1);
 y = r*sind(angulo_salida1);
-plot(x, y, 'k--')
-plot(x, -y, 'k--')
+plot(x, y, 'k--', 'LineWidth', 2)
+plot(x, -y, 'k--', 'LineWidth', 2)
 % Shading el area de las curvas
 x2 = [x-sigma_1, fliplr(x-sigma_1)];
 y2 = [y+wd_1, fliplr(-y-wd_1)];
@@ -228,12 +229,12 @@ grid("on")
 xlabel("Tiempo (s)")
 
 % --- Resumen de los resultados ---
-fprintf("\n-----------------------------------------------Resultados Finales-----------------------------------------------\n")
-disp("Sistema | Ts (s) | Mp (%) | Ess (%) | Ceros Compensador (lead, lag) | Polos Compensador (lead, lag) | Ganancia")
-fprintf("   1    | %3.2f   | %4.2f  | %3.2f    |        %3.2f, %3.2f           |         %3.2f, %5.4f        |  %6.2f \n", datos_comp1(2), datos_comp1(1), (abs(1-dcgain(T1)) * 100), ceros1(1), ceros1(2), polos1(1), polos1(2), k1)
-fprintf("   2    | %3.2f   | %4.2f  | %3.2f    |        %3.2f, %3.2f           |         %3.2f, %5.4f       |  %6.2f \n", datos_comp2(2), datos_comp2(1), (abs(1-dcgain(T2)) * 100), ceros2(1), ceros2(2), polos2(1), polos2(2), k2)
-fprintf("   3    | %3.2f   | %4.2f  | %3.2f    |        %3.2f, %3.2f           |         %3.2f, %5.4f        |  %6.2f \n", datos_comp3(2), datos_comp3(1), (abs(1-dcgain(T3)) * 100), ceros3(1), ceros3(2), polos3(1), polos3(2), k3)
-fprintf("   4    | %3.2f   | %4.2f  | %3.2f    |        %3.2f, %3.2f           |         %3.2f, %5.4f        |  %6.2f \n", datos_comp4(2), datos_comp4(1), (abs(1-dcgain(T4)) * 100), ceros4(1), ceros4(2), polos4(1), polos4(2), k4)
-disp("----------------------------------------------------------------------------------------------------------------")
+fprintf("\n---------------------------------------------------Resultados Finales---------------------------------------------------\n")
+disp("Sistema | Tr (s) | Ts (s) | Mp (%) | Ess (%) | Ceros Compensador (lead, lag) | Polos Compensador (lead, lag) | Ganancia")
+fprintf("   1    |  %3.2f  | %3.2f   | %4.2f  | %3.2f    |        %3.2f, %3.2f           |         %3.2f, %5.4f        |  %6.2f \n", datos_comp1(3), datos_comp1(2), datos_comp1(1), (abs(1-dcgain(T1)) * 100), ceros1(1), ceros1(2), polos1(1), polos1(2), k1)
+fprintf("   2    |  %3.2f  | %3.2f   | %4.2f  | %3.2f    |        %3.2f, %3.2f           |         %3.2f, %5.4f       |  %6.2f \n", datos_comp2(3), datos_comp2(2), datos_comp2(1), (abs(1-dcgain(T2)) * 100), ceros2(1), ceros2(2), polos2(1), polos2(2), k2)
+fprintf("   3    |  %3.2f  | %3.2f   | %4.2f  | %3.2f    |        %3.2f, %3.2f           |         %3.2f, %5.4f        |  %6.2f \n", datos_comp3(3), datos_comp3(2), datos_comp3(1), (abs(1-dcgain(T3)) * 100), ceros3(1), ceros3(2), polos3(1), polos3(2), k3)
+fprintf("   4    |  %3.2f  | %3.2f   | %4.2f  | %3.2f    |        %3.2f, %3.2f           |         %3.2f, %5.4f        |  %6.2f \n", datos_comp4(3), datos_comp4(2), datos_comp4(1), (abs(1-dcgain(T4)) * 100), ceros4(1), ceros4(2), polos4(1), polos4(2), k4)
+disp("------------------------------------------------------------------------------------------------------------------------")
 
 
